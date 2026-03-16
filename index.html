@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>加班记考勤系统（优化版）</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f4f4f4;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 10px 0;
+      width: 100%;
+      font-size: 16px;
+    }
+
+    #output {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e9e9e9;
+      border-radius: 5px;
+    }
+
+    #total {
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>加班记考勤系统</h1>
+
+    <label for="date">日期:</label>
+    <input type="date" id="date">
+
+    <label for="overtimeHours">加班小时数:</label>
+    <input type="number" id="overtimeHours" placeholder="请输入加班小时数">
+
+    <label for="hourlyWage">每小时工资（可自定义）:</label>
+    <input type="number" id="hourlyWage" placeholder="请输入每小时工资" oninput="setHourlyWage()">
+
+    <button onclick="recordOvertime()">提交记录</button>
+
+    <div id="output"></div>
+    <div id="total">总计工资: 0 元</div>
+  </div>
+
+  <script>
+    // 每小时工资（默认值）
+    let hourlyWage = 50;
+
+    // 加载本地存储的每小时工资（如果有的话）
+    function loadHourlyWage() {
+      const savedWage = localStorage.getItem("hourlyWage");
+      if (savedWage) {
+        hourlyWage = parseFloat(savedWage);
+        document.getElementById("hourlyWage").value = savedWage;
+      }
+    }
+
+    function setHourlyWage() {
+      const wageInput = document.getElementById("hourlyWage").value;
+      if (wageInput) {
+        hourlyWage = parseFloat(wageInput);
+        localStorage.setItem("hourlyWage", wageInput);
+      }
+    }
+
+    loadHourlyWage(); // 页面加载时读取设置的工资
+
+    let overtimeRecords = []; // 存储加班记录
+
+    function recordOvertime() {
+      const name = prompt("请输入员工姓名", "").trim();
+      const date = document.getElementById("date").value;
+      const hours = parseFloat(document.getElementById("overtimeHours").value);
+
+      if (!name || !date || isNaN(hours)) {
+        alert("请填写所有信息，并确保加班小时数为数字。");
+        return;
+      }
+
+      const wage = hours * hourlyWage;
+      const record = {
+        name,
+        date,
+        hours,
+        wage
+      };
+
+      overtimeRecords.push(record);
+
+      // 输出当前记录
+      const output = document.getElementById("output");
+      output.innerHTML = `
+        <p><strong>${name}</strong> 在 <strong>${date}</strong> 加班了 <strong>${hours.toFixed(2)}</strong> 小时，工资为 <strong>${wage.toFixed(2)}</strong> 元</p>
+      `;
+
+      updateTotalWage(); // 更新总计工资
+    }
+
+    function updateTotalWage() {
+      const totalWage = overtimeRecords.reduce((sum, record) => sum + record.wage, 0);
+      document.getElementById("total").innerText = `总计工资: ${totalWage.toFixed(2)} 元`;
+    }
+
+    // 显示所有记录（可选）
+    function showAllRecords() {
+      const output = document.getElementById("output");
+      output.innerHTML = "<h3>所有加班记录：</h3><table><tr><th>姓名</th><th>日期</th><th>加班时间</th><th>工资</th></tr>";
+      overtimeRecords.forEach((record, index) => {
+        output.innerHTML += `
+          <tr>
+            <td>${record.name}</td>
+            <td>${record.date}</td>
+            <td>${record.hours.toFixed(2)} 小时</td>
+            <td>${record.wage.toFixed(2)} 元</td>
+          </tr>
+        `;
+      });
+      output.innerHTML += "</table>";
+    }
+  </script>
+</body>
+</html>
